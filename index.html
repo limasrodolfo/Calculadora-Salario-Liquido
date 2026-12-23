@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Salário Líquido</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Calculadora de Salário Líquido</h1>
+        </div>
+        <button type="button" id="btnLimpar" class="btn-reset" title="Apagar todos os campos">
+          Limpar Tudo
+        </button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- COLUNA ESQUERDA: ENTRADAS -->
+      <section aria-label="Parâmetros de cálculo">
+        <div class="card">
+          <h2>1. Salário Base e Jornada</h2>
+          <div class="row">
+            <div class="field">
+              <label for="salarioBase">Salário Base (R$)</label>
+              <input type="number" id="salarioBase" step="0.01" min="0" placeholder="Ex: 5500,00" />
+            </div>
+            <div class="field">
+              <label for="divisorHoras">Divisor Mensal (Horas)</label>
+              <select id="divisorHoras">
+                <option value="200" selected>200h (40h semanais - 5x2)</option>
+                <option value="220">220h (44h semanais)</option>
+                <option value="180">180h (36h semanais)</option>
+                <option value="150">150h (30h semanais)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="diasUteis">Dias Úteis no Mês (p/ DSR)</label>
+              <input type="number" id="diasUteis" min="1" max="31" placeholder="Ex: 26" />
+            </div>
+            <div class="field">
+              <label for="domingosFeriados">Domingos e Feriados (p/ DSR)</label>
+              <input type="number" id="domingosFeriados" min="0" max="15" placeholder="Ex: 5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Horas Extras</h2>
+          <div class="toggle-box">
+            <input type="checkbox" id="temHoraExtra" />
+            <label for="temHoraExtra">Possui horas extras neste mês?</label>
+          </div>
+
+          <div id="boxHorasExtras" class="row hidden">
+            <div class="field">
+              <label for="he50">Horas Extras 50% (Qtd)</label>
+              <input type="number" id="he50" step="0.01" min="0" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="he75">Horas Extras 75% (Qtd)</label>
+              <input type="number" id="he75" step="0.01" min="0" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="he100">Horas Extras 100% (Qtd)</label>
+              <input type="number" id="he100" step="0.01" min="0" placeholder="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>3. Benefícios e Dependentes</h2>
+          <div class="row">
+            <div>
+              <div class="toggle-box">
+                <input type="checkbox" id="temCreche" />
+                <label for="temCreche">Recebe Auxílio Creche?</label>
+              </div>
+              <div id="campoCreche" class="field hidden">
+                <label for="valorCreche">Valor Auxílio Creche (R$)</label>
+                <input type="number" id="valorCreche" step="0.01" min="0" placeholder="Ex: 720,00" />
+              </div>
+            </div>
+
+            <div>
+              <div class="toggle-box">
+                <input type="checkbox" id="temDependente" />
+                <label for="temDependente">Possui Dependentes (IRRF)?</label>
+              </div>
+              <div id="campoDependente" class="field hidden">
+                <label for="qtdDependentes">Quantidade de Dependentes</label>
+                <input type="number" id="qtdDependentes" min="0" step="1" placeholder="Ex: 1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. Outros Descontos</h2>
+          <div id="listaDescontos"></div>
+          <button type="button" id="btnAdicionarDesconto" class="btn-add">+ Adicionar Desconto</button>
+        </div>
+
+        <div class="card">
+          <h2>5. Histórico Mensal Salvo</h2>
+          <div class="history-save-row">
+            <input type="text" id="nomeSimulacao" placeholder="Nome da simulação (ex: Dezembro/2026)" />
+            <button type="button" id="btnSalvarHistorico" class="btn-primary">Salvar Mês</button>
+          </div>
+          <div id="listaHistorico" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: DEMONSTRATIVO -->
+      <aside aria-label="Demonstrativo de pagamento">
+        <div class="card sticky-card">
+          <h2>Demonstrativo de Pagamento</h2>
+
+          <table class="payslip-table">
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th>Ref.</th>
+                <th class="text-right">Valor</th>
+              </tr>
+            </thead>
+            <tbody id="corpoHolerite"></tbody>
+          </table>
+
+          <div class="summary-boxes">
+            <div class="box">
+              <span>Total de Vencimentos</span>
+              <strong class="provento" id="resVencimentos">R$ 0,00</strong>
+            </div>
+            <div class="box">
+              <span>Total de Descontos</span>
+              <strong class="desconto" id="resDescontos">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <div class="net-box">
+            <span>LÍQUIDO A RECEBER</span>
+            <strong id="resLiquido">R$ 0,00</strong>
+          </div>
+
+          <div class="meta-info">
+            <div><span>Valor Hora Normal:</span> <strong id="metaHora">R$ 0,00</strong></div>
+            <div><span>Sal. Contribuição INSS:</span> <strong id="metaBaseInss">R$ 0,00</strong></div>
+            <div><span>Base Cálc. IRRF:</span> <strong id="metaBaseIr">R$ 0,00</strong></div>
+            <div><span>FGTS do Mês (8%):</span> <strong id="metaFgts">R$ 0,00</strong></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
